@@ -1,0 +1,22 @@
+# Python environment
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# IDE / OS artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Temporary test scripts
+verify_test_cases.py
+
+# Data (will be regenerated on server)
+data/
+
+# Model (will be retrained on Render build)
+best_model.pkl

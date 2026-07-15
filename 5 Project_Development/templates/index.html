@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credit Shield AI - Automated Card Approval & Predictive Scoring</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <!-- Chart.js for interactive metrics -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>CreditShield <span>AI</span></h1>
+                    <p>Automated Credit Risk Hub</p>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="dashboard-tab">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Insights Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="analyst-tab">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span>Analyst Screening</span>
+                </button>
+                <button class="nav-btn" data-tab="customer-tab">
+                    <i class="fa-solid fa-user-check"></i>
+                    <span>Eligibility Check</span>
+                </button>
+                <button class="nav-btn" data-tab="compliance-tab">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>Compliance Screening</span>
+                </button>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="model-badge">
+                    <div class="status-indicator online"></div>
+                    <div class="model-badge-text">
+                        <p class="model-badge-title">Active Model</p>
+                        <p id="active-model-name" class="model-badge-value">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <h2 id="page-title">Insights Dashboard</h2>
+                    <p id="page-subtitle">Historical performance and machine learning metrics comparison</p>
+                </div>
+                <div class="navbar-right">
+                    <div class="date-display">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="current-date">July 14, 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Notification Area -->
+            <div id="alert-container" class="alert-container hidden"></div>
+
+            <!-- Tab 1: Dashboard & Analytics -->
+            <section id="dashboard-tab" class="tab-content active">
+                <!-- Metrics Cards -->
+                <div class="metrics-grid">
+                    <div class="metrics-card">
+                        <div class="card-icon blue">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>XGBoost / Random Forest</h3>
+                            <p>Best Classifier</p>
+                        </div>
+                    </div>
+                    <div class="metrics-card">
+                        <div class="card-icon green">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="best-accuracy">--%</h3>
+                            <p>Top Accuracy</p>
+                        </div>
+                    </div>
+                    <div class="metrics-card">
+                        <div class="card-icon purple">
+                            <i class="fa-solid fa-chart-area"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3 id="best-auc">0.---</h3>
+                            <p>Max ROC AUC</p>
+                        </div>
+                    </div>
+                    <div class="metrics-card">
+                        <div class="card-icon orange">
+                            <i class="fa-solid fa-shield-virus"></i>
+                        </div>
+                        <div class="card-info">
+                            <h3>60+ Days</h3>
+                            <p>Default Label Rule</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Model Metrics Charts & Comparison -->
+                <div class="content-grid">
+                    <div class="dashboard-box glass chart-box">
+                        <div class="box-header">
+                            <h3><i class="fa-solid fa-chart-bar icon-margin"></i>Model Evaluation Comparison</h3>
+                            <span class="badge">4 Algorithms</span>
+                        </div>
+                        <div class="box-body">
+                            <canvas id="metricsComparisonChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-box glass chart-box">
+                        <div class="box-header">
+                            <h3><i class="fa-solid fa-chart-line icon-margin"></i>ROC Curve comparison</h3>
+                            <span class="badge text-primary">Visual Validation</span>
+                        </div>
+                        <div class="box-body center-content">
+                            <div class="plot-container">
+                                <img src="/static/images/roc_comparison.png" alt="ROC Comparison" id="roc-plot-img" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=ROC+Comparison+Plot+Generating...';">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-grid single-col">
+                    <div class="dashboard-box glass">
+                        <div class="box-header">
+                            <h3><i class="fa-solid fa-wand-magic-sparkles icon-margin"></i>Predictive Feature Importance</h3>
+                            <p class="subtitle">Most influential factors determining approval versus default rejection</p>
+                        </div>
+                        <div class="box-body content-split">
+                            <div class="importance-plot">
+                                <img src="/static/images/feature_importance.png" alt="Feature Importance" id="importance-plot-img" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=Importance+Plot+Generating...';">
+                            </div>
+                            <div class="importance-explanation">
+                                <h4>Key Risk Determinants Analysis</h4>
+                                <ul class="risk-factors-list">
+                                    <li>
+                                        <span class="risk-indicator high"><i class="fa-solid fa-circle-exclamation"></i></span>
+                                        <strong>Employment Duration:</strong> Long-term employment represents stability. Low years-employed is a heavy default predictor.
+                                    </li>
+                                    <li>
+                                        <span class="risk-indicator medium"><i class="fa-solid fa-circle-exclamation"></i></span>
+                                        <strong>Income Level:</strong> Total annual income helps determine borrowing limits. Low income leads to high past-due rates.
+                                    </li>
+                                    <li>
+                                        <span class="risk-indicator low"><i class="fa-solid fa-circle-exclamation"></i></span>
+                                        <strong>Education Status:</strong> Higher education graduates tend to represent statistically lower risk rates in historical data.
+                                    </li>
+                                    <li>
+                                        <span class="risk-indicator info"><i class="fa-solid fa-circle-exclamation"></i></span>
+                                        <strong>Age:</strong> Age in days correlates with credit maturity; younger applicants statistically register higher payment delays.
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Analyst Screening -->
+            <section id="analyst-tab" class="tab-content">
+                <div class="content-grid two-thirds">
+                    <!-- Application Form -->
+                    <div class="dashboard-box glass form-box">
+                        <div class="box-header">
+                            <h3><i class="fa-solid fa-file-invoice icon-margin"></i>New Credit Card Application</h3>
+                            <p class="subtitle">Enter applicant demographics and financial features below</p>
+                        </div>
+                        <div class="box-body">
+                            <form id="analyst-form" class="applicant-form">
+                                <div class="form-section-title">Demographics & Family</div>
+                                <div class="form-row">
+                                    <div class="form-group col-4">
+                                        <label for="gender"><i class="fa-solid fa-venus-mars"></i> Gender</label>
+                                        <select id="gender" name="gender" required>
+                                            <option value="F">Female</option>
+                                            <option value="M">Male</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="age"><i class="fa-solid fa-cake-candles"></i> Age (Years)</label>
+                                        <input type="number" id="age" name="age" min="18" max="100" value="35" required>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="family_status"><i class="fa-solid fa-users"></i> Family Status</label>
+                                        <select id="family_status" name="family_status" required>
+                                            <option value="Married">Married</option>
+                                            <option value="Single / not married">Single / Not Married</option>
+                                            <option value="Civil marriage">Civil Marriage</option>
+                                            <option value="Separated">Separated</option>
+                                            <option value="Widow">Widow</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-4">
+                                        <label for="children"><i class="fa-solid fa-child"></i> Children Count</label>
+                                        <input type="number" id="children" name="children" min="0" max="15" value="0" required>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="fam_members"><i class="fa-solid fa-people-roof"></i> Family Size</label>
+                                        <input type="number" id="fam_members" name="fam_members" min="1" max="20" value="2" required>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="education"><i class="fa-solid fa-graduation-cap"></i> Education Level</label>
+                                        <select id="education" name="education" required>
+                                            <option value="Secondary / secondary special">Secondary / Special</option>
+                                            <option value="Higher education">Higher Education</option>
+                                            <option value="Incomplete higher">Incomplete Higher</option>
+                                            <option value="Lower secondary">Lower Secondary</option>
+                                            <option value="Academic degree">Academic Degree</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-section-title">Asset & Housing Profile</div>
+                                <div class="form-row">
+                                    <div class="form-group col-4">
+                                        <label for="own_car"><i class="fa-solid fa-car"></i> Owns Car?</label>
+                                        <select id="own_car" name="own_car" required>
+                                            <option value="N">No</option>
+                                            <option value="Y">Yes</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="own_realty"><i class="fa-solid fa-house-chimney"></i> Owns Real Estate?</label>
+                                        <select id="own_realty" name="own_realty" required>
+                                            <option value="Y">Yes</option>
+                                            <option value="N">No</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="housing"><i class="fa-solid fa-building-user"></i> Housing Type</label>
+                                        <select id="housing" name="housing" required>
+                                            <option value="House / apartment">House / Apartment</option>
+                                            <option value="With parents">With Parents</option>
+                                            <option value="Rented apartment">Rented Apartment</option>
+                                            <option value="Municipal apartment">Municipal Apartment</option>
+                                            <option value="Office apartment">Office Apartment</option>
+                                            <option value="Co-op apartment">Co-op Apartment</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-section-title">Employment & Finance</div>
+                                <div class="form-row">
+                                    <div class="form-group col-4">
+                                        <label for="income"><i class="fa-solid fa-wallet"></i> Annual Income ($)</label>
+                                        <input type="number" id="income" name="income" min="5000" max="2000000" value="125000" step="5000" required>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="income_type"><i class="fa-solid fa-briefcase"></i> Income Type</label>
+                                        <select id="income_type" name="income_type" required>
+                                            <option value="Working">Working</option>
+                                            <option value="Commercial associate">Commercial Associate</option>
+                                            <option value="Pensioner">Pensioner</option>
+                                            <option value="State servant">State Servant</option>
+                                            <option value="Student">Student</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-4">
+                                        <label for="years_employed"><i class="fa-solid fa-business-time"></i> Years Employed</label>
+                                        <input type="number" id="years_employed" name="years_employed" min="0" max="60" value="4" step="0.5" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-4">
+                                        <label for="occupation"><i class="fa-solid fa-user-doctor"></i> Occupation Type</label>
+                                        <select id="occupation" name="occupation" required>
+                                            <option value="Unknown">Unknown / None</option>
+                                            <option value="Laborers">Laborers</option>
+                                            <option value="Core staff">Core Staff</option>
+                                            <option value="Sales staff">Sales Staff</option>
+                                            <option value="Managers">Managers</option>
+                                            <option value="Drivers">Drivers</option>
+                                            <option value="Accountants">Accountants</option>
+                                            <option value="High skill tech staff">High Skill Tech Staff</option>
+                                            <option value="Medicine staff">Medicine Staff</option>
+                                            <option value="Security staff">Security Staff</option>
+                                            <option value="Cooking staff">Cooking Staff</option>
+                                            <option value="Cleaning staff">Cleaning Staff</option>
+                                            <option value="IT staff">IT Staff</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-8 checkbox-group-row">
+                                        <div class="checkbox-container">
+                                            <input type="checkbox" id="work_phone" name="work_phone" value="1">
+                                            <label for="work_phone">Work Phone</label>
+                                        </div>
+                                        <div class="checkbox-container">
+                                            <input type="checkbox" id="phone" name="phone" value="1">
+                                            <label for="phone">Personal Phone</label>
+                                        </div>
+                                        <div class="checkbox-container">
+                                            <input type="checkbox" id="email" name="email" value="1">
+                                            <label for="email">Email Registered</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="button" id="fill-approved-profile" class="btn btn-secondary"><i class="fa-solid fa-magic"></i> Auto-fill Safe Profile</button>
+                                    <button type="button" id="fill-rejected-profile" class="btn btn-secondary"><i class="fa-solid fa-triangle-exclamation"></i> Auto-fill Risky Profile</button>
+                                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-check"></i> Evaluate Applicant</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Result Panel -->
+                    <div class="dashboard-box glass result-box">
+                        <div class="box-header">
+                            <h3><i class="fa-solid fa-square-poll-vertical icon-margin"></i>Screening Outcome</h3>
+                        </div>
+                        <div class="box-body center-content" id="analyst-result-empty">
+                            <div class="empty-state">
+                                <i class="fa-solid fa-fingerprint animate-pulse"></i>
+                                <h4>Awaiting Input</h4>
+                                <p>Submit the application form on the left to invoke the active machine learning model.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="box-body hidden" id="analyst-result-display">
+                            <div class="decision-badge" id="decision-badge">
+                                <i class="fa-solid fa-check-circle" id="decision-icon"></i>
+                                <span id="decision-text">APPROVED</span>
+                            </div>
+                            
+                            <!-- Credit Score Gauge -->
+                            <div class="score-gauge-section">
+                                <div class="gauge-header">
+                                    <span>AI Risk Rating Score</span>
+                                    <span id="gauge-score-val" class="score-number">720</span>
+                                </div>
+                                <div class="gauge-container">
+                                    <div class="gauge-bar" id="gauge-bar-fill"></div>
+                                    <div class="gauge-labels">
+                                        <span>300 (Poor)</span>
+                                        <span>575</span>
+                                        <span>850 (Excellent)</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Details Table -->
+                            <div class="result-details">
+                                <div class="detail-row">
+                                    <span class="detail-label">Approval Probability:</span>
+                                    <span id="result-approve-prob" class="detail-val text-success">92.4%</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Rejection Probability:</span>
+                                    <span id="result-reject-prob" class="detail-val text-danger">7.6%</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Evaluated Risk Tier:</span>
+                                    <span id="result-risk-tier" class="detail-val text-primary badge-flat">Low Risk</span>
+                                </div>
+                                <div class="detail-row">
+                                    <span class="detail-label">Decision Classifier:</span>
+                                    <span id="result-model-name" class="detail-val">XGBoost Classifier</span>
+                                </div>
+                            </div>
+
+                            <div class="reasons-panel">
+                                <h4>Key Recommendation Factors</h4>
+                                <ul id="decision-reasons-list">
+                                    <!-- Dynamic explanation of features -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Customer Self-Service -->
+            <section id="customer-tab" class="tab-content">
+                <div class="customer-container">
+                    <div class="intro-box glass">
+                        <div class="intro-graphics">
+                            <i class="fa-solid fa-credit-card credit-card-logo font-large text-glow"></i>
+                        </div>
+                        <div class="intro-text">
+                            <h3>Pre-qualify Instantly in 60 Seconds</h3>
+                            <p>Check if you're eligible for our premium credit cards. This check uses historical demographic data and does not run a hard inquiry, meaning it <strong>will not impact your credit score</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div class="content-grid two-thirds margin-top-lg">
+                        <!-- Simplified Form -->
+                        <div class="dashboard-box glass">
+                            <div class="box-header">
+                                <h3><i class="fa-solid fa-circle-question icon-margin"></i>Pre-Qualification Check</h3>
+                            </div>
+                            <div class="box-body">
+                                <form id="customer-form" class="applicant-form">
+                                    <div class="form-row">
+                                        <div class="form-group col-6">
+                                            <label for="c-income"><i class="fa-solid fa-wallet"></i> Estimated Annual Income ($)</label>
+                                            <input type="number" id="c-income" name="income" min="5000" max="1000000" value="85000" required>
+                                            <small class="form-help">Enter your gross annual income before taxes.</small>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label for="c-years_employed"><i class="fa-solid fa-briefcase"></i> Employment Length (Years)</label>
+                                            <input type="number" id="c-years_employed" name="years_employed" min="0" max="50" value="3" required>
+                                            <small class="form-help">How long have you been at your current job?</small>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group col-6">
+                                            <label for="c-education"><i class="fa-solid fa-graduation-cap"></i> Education Level</label>
+                                            <select id="c-education" name="education" required>
+                                                <option value="Secondary / secondary special">Secondary / High School</option>
+                                                <option value="Higher education">Higher Education / College</option>
+                                                <option value="Incomplete higher">Some College / Incomplete Higher</option>
+                                                <option value="Lower secondary">Middle School / Lower Secondary</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label for="c-age"><i class="fa-solid fa-calendar"></i> Age</label>
+                                            <input type="number" id="c-age" name="age" min="18" max="100" value="28" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group col-6">
+                                            <label for="c-own_realty"><i class="fa-solid fa-house"></i> Do you own property (real estate)?</label>
+                                            <select id="c-own_realty" name="own_realty" required>
+                                                <option value="Y">Yes, I own real estate</option>
+                                                <option value="N">No, I rent or live with parents</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label for="c-own_car"><i class="fa-solid fa-car"></i> Do you own a car?</label>
+                                            <select id="c-own_car" name="own_car" required>
+                                                <option value="N">No car owned</option>
+                                                <option value="Y">Yes, I own a car</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <!-- hidden default parameters for customer self service to align with ML model -->
+                                    <input type="hidden" name="gender" value="F">
+                                    <input type="hidden" name="family_status" value="Single / not married">
+                                    <input type="hidden" name="children" value="0">
+                                    <input type="hidden" name="fam_members" value="1">
+                                    <input type="hidden" name="housing" value="House / apartment">
+                                    <input type="hidden" name="income_type" value="Working">
+                                    <input type="hidden" name="occupation" value="Unknown">
+                                    <input type="hidden" name="work_phone" value="0">
+                                    <input type="hidden" name="phone" value="1">
+                                    <input type="hidden" name="email" value="1">
+
+                                    <div class="form-actions">
+                                        <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-paper-plane"></i> Check Pre-Qualification</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Customer Pre-Qual Result -->
+                        <div class="dashboard-box glass customer-result-box">
+                            <div class="box-header">
+                                <h3><i class="fa-solid fa-square-check icon-margin"></i>Your Eligibility Report</h3>
+                            </div>
+                            <div class="box-body center-content" id="customer-result-empty">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-shield-halved font-large text-glow animate-pulse"></i>
+                                    <h4>Ready to Predict</h4>
+                                    <p>Submit your details to receive an instant eligibility estimate.</p>
+                                </div>
+                            </div>
+
+                            <div class="box-body hidden" id="customer-result-display">
+                                <div class="p-result-header" id="c-result-header">
+                                    <i class="fa-solid fa-circle-check" id="c-result-icon"></i>
+                                    <div>
+                                        <h3 id="c-result-title">Excellent Pre-Qualification!</h3>
+                                        <p id="c-result-desc">You are highly likely to be approved for our credit card.</p>
+                                    </div>
+                                </div>
+
+                                <div class="score-box-customer">
+                                    <div class="customer-score-val" id="c-score-val">740</div>
+                                    <div class="customer-score-title">Estimated Eligibility Score</div>
+                                </div>
+
+                                <div class="progress-bar-customer">
+                                    <div class="progress-bar-fill" id="c-progress-fill"></div>
+                                </div>
+
+                                <div class="tips-box">
+                                    <h4><i class="fa-solid fa-lightbulb"></i> Custom Suggestions to Improve Eligibility</h4>
+                                    <ul id="customer-tips-list">
+                                        <li>Maintain employment history: Longer continuous employment reduces risk weights significantly.</li>
+                                        <li>Avoid excessive new accounts: Too many credit cards in a short period increases default probability.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 4: Compliance Batch Screening -->
+            <section id="compliance-tab" class="tab-content">
+                <div class="compliance-layout">
+                    <div class="description-bar glass">
+                        <div class="desc-content">
+                            <h3><i class="fa-solid fa-building-shield"></i> Financial Compliance Batch Review</h3>
+                            <p>Compliance Officers can upload or simulate batches of applicants to screen for high-risk profiles. The pipeline automatically converts payment delinquency states into binary labels for fast, automated rejection matching bank standards.</p>
+                        </div>
+                        <button class="btn btn-primary" id="run-batch-btn"><i class="fa-solid fa-circle-play"></i> Run Simulated Batch Screening</button>
+                    </div>
+
+                    <div class="batch-results-box glass margin-top-lg">
+                        <div class="box-header">
+                            <h3><i class="fa-solid fa-table-list"></i> Batch Applicants Screening Output</h3>
+                            <span class="badge" id="batch-count-badge">0 Pending</span>
+                        </div>
+                        <div class="box-body scroll-table-container">
+                            <table class="data-table" id="batch-table">
+                                <thead>
+                                    <tr>
+                                        <th>Applicant Name</th>
+                                        <th>Age</th>
+                                        <th>Annual Income</th>
+                                        <th>Risk Score</th>
+                                        <th>Prediction</th>
+                                        <th>Action / Flag</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-empty-row">
+                                        <td colspan="6" class="center-text">
+                                            <i class="fa-solid fa-list-check font-large"></i>
+                                            <p>No screening run. Click "Run Simulated Batch Screening" to screen mock compliance profiles.</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Script Connection -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
