@@ -2,7 +2,7 @@
 
 # 
 
-# \[!\[Live Demo](https://img.shields.io/badge/Live\_Demo-credit--shield--ai.onrender.com-blue?style=for-the-badge)](https://credit-shield-ai.onrender.com/)
+# \[!\[Live Demo](https://credit-shield-ai.onrender.com/)
 
 # \[!\[Python](https://img.shields.io/badge/Python-3.14-green?style=for-the-badge\&logo=python)](#)
 
